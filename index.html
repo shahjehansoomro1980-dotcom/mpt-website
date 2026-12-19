@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Proficiency Test (MPT)</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:lightblue;margin:0;padding:20px;color:#0f172a}.container{max-width:850px;margin:25px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}h1,h2{text-align:center;color:#075985}h1{margin-top:0}.subtitle{text-align:center;color:#475569;margin-top:-8px}.field{margin:18px 0}label{display:block;font-weight:bold;margin-bottom:7px}input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;font-size:16px}button{border:0;border-radius:7px;padding:12px 18px;font-size:15px;cursor:pointer;margin:5px;background:#075985;color:white}button:hover{background:#0c4a6e}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#475569}.secondary:hover{background:#334155}.test-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.test-grid button{min-height:58px;font-weight:bold}.note{background:#eff6ff;border-left:4px solid #0284c7;padding:12px;border-radius:5px;line-height:1.5}.hidden{display:none}.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold;color:#334155;margin:12px 0}.progress{height:12px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:12px 0 22px}.progress-bar{height:100%;width:0;background:#0284c7;transition:width .2s}.question{font-size:19px;font-weight:bold;line-height:1.5;margin:20px 0}.option{display:block;border:1px solid #cbd5e1;border-radius:8px;padding:13px;margin:10px 0;cursor:pointer;line-height:1.4}.option:hover{background:#f0f9ff}.option.selected{background:#dbeafe;border-color:#0284c7}.nav{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:22px}.score{font-size:28px;text-align:center;font-weight:bold;color:#075985}.status{text-align:center;font-size:20px;font-weight:bold;margin:12px}.review-item{border-bottom:1px solid #e2e8f0;padding:12px 0;line-height:1.5}.correct{color:#15803d;font-weight:bold}.incorrect{color:#b91c1c;font-weight:bold}.small{font-size:13px;color:#64748b;line-height:1.5}#timer{color:#b91c1c} @media(max-width:600px){body{padding:8px}.container{padding:17px;margin:10px auto}.test-grid{grid-template-columns:1fr}.question{font-size:17px}.nav button{flex:1}}
+
+/* Candidate result report */
+.result-heading{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:9px;padding:15px;margin:18px 0}
+.result-heading strong{display:block;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+.result-main{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin:15px 0;text-align:center}
+.result-main .score{font-size:34px;margin:6px 0}
+.result-main .status{display:inline-block;padding:7px 20px;border-radius:30px;background:#dcfce7;color:#166534;margin:8px auto}
+.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.result-stat{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:9px;padding:13px;text-align:center}
+.result-stat span{display:block;color:#475569;font-size:13px;margin-bottom:7px}
+.result-stat strong{font-size:23px;color:#075985}
+.section-results{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 24px}
+.section-card{border:1px solid #cbd5e1;border-radius:9px;padding:13px;background:#fff}
+.section-card strong{display:block;color:#075985;margin-bottom:8px}
+.section-track{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin:8px 0}
+.section-fill{height:100%;background:#0284c7;border-radius:20px}
+.review-heading{margin-top:25px}
+.review-item{border:1px solid #e2e8f0;border-radius:9px;padding:14px;margin:12px 0;background:#fff}
+.review-item .review-q{font-weight:bold;line-height:1.5;margin-bottom:9px}
+.review-line{margin:5px 0;line-height:1.45}
+.review-explanation{background:#f0f9ff;border-left:3px solid #0284c7;padding:9px 11px;margin-top:10px;border-radius:4px;line-height:1.5}
+.result-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:24px 0 12px}
+.disclaimer{text-align:center;margin-top:16px}
+@media(max-width:600px){.result-heading{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr 1fr}.section-results{grid-template-columns:1fr}.result-main .score{font-size:29px}}
+@media print{body{background:#fff;padding:0}.container{box-shadow:none;margin:0 auto;max-width:100%;padding:10px}#home,#test,.result-actions{display:none!important}#results{display:block!important}.review-item,.section-card,.result-stat{break-inside:avoid}h1,h2{color:#075985}}
+
+</style>
+</head>
+<body>
+<div class="container" id="home">
+<h1>Medical Proficiency Test (MPT)</h1>
+<p class="subtitle">Medical Knowledge • Clinical Application • Surgical Principles</p>
+<p class="note"><b>Instructions:</b> Enter candidate details and select one assessment. Each general level contains 20 questions. The separate Laparoscopic Surgery Test contains 10 theory and 10 clinical-application questions. Each test has a 30-minute time limit. Select one answer for each question.</p>
+<div class="field"><label for="candidate">Candidate Name</label><input id="candidate" type="text" placeholder="Enter candidate name"></div>
+<div class="field"><label for="qualification">Class / Qualification</label><input id="qualification" type="text" placeholder="e.g. MBBS student, House Officer, Medical Graduate"></div>
+<h2>Select an Assessment</h2>
+<div class="test-grid">
+<button onclick="startTest('level1')">Level 1 – Basic</button>
+<button onclick="startTest('level2')">Level 2 – Intermediate</button>
+<button onclick="startTest('level3')">Level 3 – Advanced</button>
+<button onclick="startTest('lap')">Laparoscopic Surgery Test</button>
+</div>
+<p class="small">Educational self-assessment only. This website does not award a medical qualification, license, or certification and is not a substitute for clinical supervision, institutional protocols, or current professional guidelines.</p>
+</div>
+<div class="container hidden" id="test">
+<h1 id="testTitle">MPT</h1>
+<div class="topline"><span id="levelLabel"></span><span id="typeLabel"></span><span>Time: <span id="timer">30:00</span></span></div>
+<div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+<div class="topline"><span id="questionCounter"></span><span id="answeredCounter"></span></div>
+<div class="question" id="questionText"></div>
+<div id="options"></div>
+<div class="nav"><button class="secondary" id="prevBtn" onclick="previousQuestion()">Previous</button><button id="nextBtn" onclick="nextQuestion()">Next</button><button id="submitBtn" onclick="submitTest()">Submit Test</button></div>
+</div>
+<div class="container hidden" id="results">
+<h1>Medical Proficiency Test</h1>
+<p class="subtitle">Candidate Performance Report</p>
+<div class="result-heading">
+  <div><div class="small">CANDIDATE</div><strong id="candidateResult"></strong></div>
+  <div><div class="small">ASSESSMENT</div><strong id="testResultName"></strong></div>
+</div>
+<div class="result-main">
+  <div class="score" id="scoreText"></div>
+  <div class="status" id="statusText"></div>
+  <p id="assessmentText" class="note"></p>
+</div>
+<div class="result-grid">
+  <div class="result-stat"><span>Total Questions</span><strong id="totalQuestions">0</strong></div>
+  <div class="result-stat"><span>Correct Answers</span><strong class="correct" id="correctCount">0</strong></div>
+  <div class="result-stat"><span>Incorrect Answers</span><strong class="incorrect" id="incorrectCount">0</strong></div>
+  <div class="result-stat"><span>Unanswered</span><strong id="unansweredCount">0</strong></div>
+</div>
+<h2>Section-wise Performance</h2>
+<div id="sectionScores" class="section-results"></div>
+<div class="result-actions">
+  <button type="button" id="reviewToggleBtn" onclick="toggleReview()">Review Answers</button>
+  <button type="button" onclick="location.reload()">Take Another Test</button>
+</div>
+<div id="reviewPanel" class="hidden">
+  <div class="review-heading"><h2>Answer Review</h2><p class="small">Review each question, your response, the correct answer and its explanation.</p></div>
+  <div id="review"></div>
+</div>
+<p class="small disclaimer">This report is an educational self-assessment only. It is not a medical qualification, professional license or certification.</p>
+</div>
+<script>
+// Each question: [question, option A, option B, option C, option D, correct option index, type, explanation]
+const banks={
+level1:[
+['What is the normal resting heart rate range for most adults?','20–40 beats/min','60–100 beats/min','110–140 beats/min','150–180 beats/min',1,'Theory','The commonly accepted adult resting range is 60–100 beats per minute.'],
+['Which organ primarily produces insulin?','Liver','Pancreas','Kidney','Spleen',1,'Theory','Insulin is produced by beta cells in the pancreatic islets.'],
+['Which blood cells are primarily responsible for oxygen transport?','Platelets','Neutrophils','Red blood cells','Lymphocytes',2,'Theory','Haemoglobin in red blood cells carries most oxygen in blood.'],
+['Which vitamin deficiency causes scurvy?','Vitamin A','Vitamin B12','Vitamin C','Vitamin D',2,'Theory','Vitamin C deficiency impairs collagen synthesis and causes scurvy.'],
+['What is the usual adult body temperature approximately?','30°C','37°C','40°C','42°C',1,'Theory','A commonly quoted average is around 37°C, with normal variation.'],
+['Which structure connects the pharynx to the stomach?','Trachea','Oesophagus','Ureter','Bronchus',1,'Theory','The oesophagus transports swallowed food to the stomach.'],
+['Which chamber pumps blood into the aorta?','Right atrium','Right ventricle','Left atrium','Left ventricle',3,'Theory','The left ventricle ejects oxygenated blood into systemic circulation.'],
+['Which test is commonly used to assess blood glucose control over about three months?','ESR','HbA1c','Troponin','Serum amylase',1,'Theory','HbA1c reflects average glycaemia over roughly the preceding 2–3 months.'],
+['Which organ is primarily responsible for filtering blood to form urine?','Lung','Kidney','Pancreas','Gallbladder',1,'Theory','The kidneys filter plasma and regulate fluid and electrolyte balance.'],
+['Which organism causes tuberculosis?','Plasmodium falciparum','Mycobacterium tuberculosis','Escherichia coli','Candida albicans',1,'Theory','Tuberculosis is caused by Mycobacterium tuberculosis.'],
+['What is the main function of platelets?','Oxygen transport','Blood clotting','Antibody production','Hormone secretion',1,'Theory','Platelets contribute to primary haemostasis and clot formation.'],
+['Which artery is commonly palpated at the wrist to assess the pulse?','Femoral','Radial','Carotid','Popliteal',1,'Theory','The radial artery is commonly palpated at the wrist.'],
+['Which system includes the brain and spinal cord?','Peripheral nervous system','Central nervous system','Endocrine system','Lymphatic system',1,'Theory','The brain and spinal cord form the central nervous system.'],
+['Which electrolyte is the major extracellular cation?','Potassium','Sodium','Magnesium','Phosphate',1,'Theory','Sodium is the major cation in extracellular fluid.'],
+['Which hormone lowers blood glucose?','Glucagon','Cortisol','Insulin','Adrenaline',2,'Theory','Insulin promotes glucose uptake and storage, lowering blood glucose.'],
+['A patient has fever, cough and breathlessness. What should be assessed first?','Airway and breathing','Hair colour','Diet preference','Visual acuity only',0,'Clinical application','Initial assessment prioritises airway, breathing and circulation (ABC).'],
+['A conscious adult with suspected hypoglycaemia can swallow safely. What is an appropriate initial response?','Give fast-acting oral glucose','Give nothing by mouth','Give insulin immediately','Encourage strenuous exercise',0,'Clinical application','If conscious and able to swallow, fast-acting oral carbohydrate is generally appropriate; follow local protocols.'],
+['Which measurement is essential when assessing possible hypertension?','Blood pressure','Height alone','Visual acuity','Skin temperature alone',0,'Clinical application','Blood pressure should be measured with appropriate technique and cuff size.'],
+['A patient reports sudden severe chest pain. What is the safest action?','Ignore it if young','Arrange urgent medical assessment','Recommend only rest for a week','Give an unprescribed antibiotic',1,'Clinical application','Acute chest pain can indicate a time-critical condition and requires urgent assessment.'],
+['Which practice best reduces healthcare-associated infection?','Hand hygiene','Reusing disposable needles','Skipping equipment cleaning','Wearing the same gloves between patients',0,'Clinical application','Hand hygiene is a core infection-prevention measure.']
+],
+level2:[
+['Which ECG finding is classically associated with hyperkalaemia?','Tall peaked T waves','U waves','Short PR with delta wave','ST elevation in every lead',0,'Theory','Hyperkalaemia commonly causes peaked T waves and may progress to conduction abnormalities.'],
+['Which enzyme is most specific among these for acute pancreatitis?','ALT','Lipase','ALP','CK-MB',1,'Theory','Serum lipase is generally more specific for acute pancreatitis than amylase.'],
+['What is the most common cause of community-acquired pneumonia overall?','Streptococcus pneumoniae','Candida species','Mycobacterium leprae','Clostridium tetani',0,'Theory','S. pneumoniae is a major and classic cause of community-acquired pneumonia.'],
+['Which antibody is typically associated with a recent or acute infection?','IgM','IgE only','IgD only','IgA only',0,'Theory','IgM often appears early in a primary immune response.'],
+['Which acid–base disorder is suggested by low pH and raised PaCO₂?','Metabolic alkalosis','Respiratory acidosis','Respiratory alkalosis','Metabolic acidosis',1,'Theory','A raised carbon dioxide level with acidemia indicates respiratory acidosis.'],
+['Which investigation is the usual first-line imaging for suspected gallstones?','Abdominal ultrasound','Skull X-ray','Echocardiography','DEXA scan',0,'Theory','Ultrasound is commonly used to detect gallbladder stones and assess biliary dilation.'],
+['Which cell type is primarily affected in HIV infection?','CD4 T lymphocytes','Red blood cells','Platelets','Osteocytes',0,'Theory','HIV targets CD4-expressing cells, particularly helper T lymphocytes.'],
+['What is the principal action of beta-blockers?','Block beta-adrenergic receptors','Stimulate insulin release','Increase thyroid hormone','Dissolve blood clots',0,'Theory','Beta-blockers reduce sympathetic effects on the heart and other tissues.'],
+['Which condition is defined by persistent airflow limitation, commonly due to smoking exposure?','COPD','Acute appendicitis','Nephrotic syndrome','Migraine',0,'Theory','COPD is characterised by persistent respiratory symptoms and airflow limitation.'],
+['Which laboratory test is most useful to assess kidney filtration?','Estimated GFR','Serum bilirubin alone','Troponin','Serum lipase',0,'Theory','eGFR, calculated using creatinine and other factors, estimates filtration.'],
+['Which nerve is commonly affected in carpal tunnel syndrome?','Ulnar nerve','Median nerve','Radial nerve','Axillary nerve',1,'Theory','Median nerve compression occurs within the carpal tunnel.'],
+['Which feature is most characteristic of nephrotic syndrome?','Heavy proteinuria','Severe haemoptysis','High platelet count only','Marked hypercalcaemia',0,'Theory','Nephrotic syndrome features heavy proteinuria, hypoalbuminaemia and oedema.'],
+['Which organism is a common cause of uncomplicated urinary tract infection?','Escherichia coli','Vibrio cholerae','Bordetella pertussis','Treponema pallidum',0,'Theory','E. coli is the leading cause of uncomplicated community-acquired UTI.'],
+['Which hormone is deficient in untreated primary adrenal insufficiency?','Cortisol','Insulin','Prolactin','Calcitonin',0,'Theory','Primary adrenal insufficiency causes deficient cortisol and often aldosterone.'],
+['What does a raised troponin most directly indicate?','Myocardial injury','Liver failure','Pancreatic obstruction','Bone fracture',0,'Theory','Troponin is a biomarker of myocardial injury and must be interpreted clinically.'],
+['A patient with asthma has severe breathlessness and cannot complete sentences. What does this suggest?','Potential severe exacerbation','Mild intermittent symptoms','A normal examination','Resolved asthma',0,'Clinical application','Inability to speak in full sentences is a concerning marker of severe respiratory distress.'],
+['A patient has right upper-quadrant pain, fever and jaundice. Which condition should be urgently considered?','Acute cholangitis','Simple tension headache','Osteoarthritis','Uncomplicated eczema',0,'Clinical application','The combination suggests possible acute cholangitis, which can be life-threatening.'],
+['A patient with suspected DVT develops sudden breathlessness and pleuritic chest pain. What complication is concerning?','Pulmonary embolism','Appendicitis','Otitis media','Cystitis',0,'Clinical application','DVT can embolise to the lungs; suspected PE requires urgent assessment.'],
+['A patient is hypotensive, tachycardic and has suspected sepsis. What is the priority?','Urgent sepsis assessment and resuscitation','Delay assessment until culture results','Give oral fluids only and discharge','Ignore vital signs',0,'Clinical application','Possible septic shock requires immediate structured assessment and treatment under local protocols.'],
+['A patient has unilateral facial droop and arm weakness of sudden onset. What is the priority?','Activate an urgent stroke pathway','Arrange routine review in one month','Prescribe vitamins only','Ask the patient to sleep',0,'Clinical application','Sudden focal neurological deficits require immediate stroke assessment.']
+],
+level3:[
+['In septic shock, which haemodynamic pattern is commonly seen early?','Low systemic vascular resistance','Markedly increased systemic vascular resistance in all cases','Absent cardiac output','No change in circulation',0,'Theory','Early distributive septic shock commonly involves vasodilation and reduced systemic vascular resistance.'],
+['Which mechanism causes respiratory alkalosis?','Alveolar hyperventilation lowering PaCO₂','Hypoventilation raising PaCO₂','Renal bicarbonate retention alone','Lactic acid accumulation',0,'Theory','Excess ventilation lowers arterial carbon dioxide, increasing pH.'],
+['Which finding is most consistent with SIADH?','Hypotonic hyponatraemia with inappropriately concentrated urine','Hypernatraemia with dilute urine','Severe hypercalcaemia','High serum osmolality with dehydration',0,'Theory','SIADH causes water retention, low serum osmolality and inappropriately concentrated urine.'],
+['Which scoring system is commonly used to estimate severity in acute pancreatitis?','BISAP','Wells score for DVT','CHA₂DS₂-VASc','Centor score',0,'Theory','BISAP is one validated tool used for early risk stratification in acute pancreatitis.'],
+['Which feature is a major concern in suspected bowel strangulation?','Impaired blood supply to bowel','Simple constipation only','Increased appetite','Painless chronic rash',0,'Theory','Strangulation compromises bowel perfusion and risks ischaemia and necrosis.'],
+['Which drug class is commonly used as first-line long-term therapy for many patients with HFrEF, as part of guideline-directed treatment?','Renin–angiotensin system inhibitors/ARNI','Routine NSAIDs','Long-term oral steroids','Antibiotics for all patients',0,'Theory','ACE inhibitors/ARBs or ARNI are core components of guideline-directed HFrEF therapy when appropriate.'],
+['Which laboratory pattern is typical of primary hyperparathyroidism?','Raised calcium with raised or inappropriately normal PTH','Low calcium with suppressed PTH','Low sodium with low cortisol','Raised bilirubin with low ALP',0,'Theory','Primary hyperparathyroidism features elevated calcium with PTH that is not appropriately suppressed.'],
+['Which finding supports a diagnosis of acute kidney injury?','A rise in serum creatinine from baseline','A single normal urine colour','Low total cholesterol','Raised haemoglobin alone',0,'Theory','AKI is diagnosed using changes in creatinine and/or urine output criteria.'],
+['Which is the most appropriate principle when interpreting a diagnostic test?','Consider pre-test probability and test characteristics','Ignore disease prevalence','Assume every positive result confirms disease','Use sensitivity as identical to specificity',0,'Theory','Predictive values depend on prevalence; results must be interpreted in clinical context.'],
+['Which complication is particularly associated with long-standing portal hypertension?','Variceal bleeding','Acute otitis externa','Retinal detachment in every case','Tension pneumothorax',0,'Theory','Portal hypertension can cause gastro-oesophageal varices that may bleed.'],
+['Which mechanism underlies diabetic ketoacidosis?','Insulin deficiency with increased ketogenesis','Excess insulin causing ketones','Isolated vitamin C deficiency','Excess thyroid hormone alone',0,'Theory','Insulin deficiency and counter-regulatory hormones drive lipolysis and ketone production.'],
+['Which imaging modality is often preferred for suspected acute intracranial haemorrhage in the emergency setting?','Non-contrast CT head','Plain abdominal X-ray','DEXA scan','Ultrasound of the thyroid',0,'Theory','Non-contrast CT is fast and sensitive for acute intracranial blood.'],
+['Which feature most strongly suggests cauda equina syndrome?','New urinary retention with saddle sensory disturbance','Chronic isolated knee pain','Mild seasonal rhinitis','Bilateral itchy eyes',0,'Theory','Urinary retention and saddle sensory loss are red flags requiring emergency assessment.'],
+['Which principle is central to antimicrobial stewardship?','Use antibiotics only when indicated, with appropriate choice and duration','Use broad-spectrum antibiotics for every fever','Continue antibiotics indefinitely','Avoid obtaining relevant cultures in severe infection',0,'Theory','Stewardship promotes appropriate antimicrobial use to reduce harm and resistance.'],
+['Which condition is a classic cause of a restrictive ventilatory defect?','Interstitial lung disease','Uncomplicated allergic rhinitis','Acute otitis media','Simple cystitis',0,'Theory','Interstitial lung disease can reduce lung compliance and restrictive lung volumes.'],
+['A patient with acute GI bleeding is hypotensive and tachycardic. What is the immediate management priority?','Resuscitation and urgent assessment','Elective outpatient endoscopy next month','Oral iron alone','Discharge before reassessment',0,'Clinical application','Initial care prioritises airway/circulation assessment, vascular access, resuscitation and urgent specialist management.'],
+['A patient with fever, neck stiffness and altered mental status is suspected of having bacterial meningitis. What is the key principle?','Urgent treatment; do not delay indicated antibiotics for imaging','Wait several days for symptoms to settle','Give only analgesics','Discharge if there is no rash',0,'Clinical application','Suspected bacterial meningitis is time-critical; investigations should not cause unsafe treatment delays.'],
+['A patient with STEMI is being assessed. Which action is most important?','Activate urgent reperfusion pathway','Arrange routine outpatient review','Wait for a second ECG next week','Treat with antibiotics alone',0,'Clinical application','STEMI requires rapid reperfusion assessment and treatment according to local pathways.'],
+['A patient has suspected ectopic pregnancy with shock. What is the priority?','Emergency resuscitation and urgent gynaecological/surgical assessment','Routine pregnancy follow-up','Wait for a home pregnancy test','Provide reassurance only',0,'Clinical application','Haemodynamic instability with suspected ectopic pregnancy is a life-threatening emergency.'],
+['A patient develops anaphylaxis with airway symptoms and hypotension. What is first-line treatment?','Intramuscular adrenaline (epinephrine)','Oral antihistamine alone','Inhaled saline alone','Antibiotic injection',0,'Clinical application','IM adrenaline is first-line treatment for anaphylaxis, alongside emergency support.']
+],
+lap:[
+['What does the term laparoscopy refer to?','Examination or surgery within the abdomen using a camera through small incisions','Open surgery through a large incision only','Endoscopy of the colon only','Imaging of the brain',0,'Theory','Laparoscopy uses a camera and instruments introduced through small abdominal incisions.'],
+['Which gas is most commonly used to create pneumoperitoneum?','Oxygen','Carbon dioxide','Nitrogen','Helium in routine cases',1,'Theory','Carbon dioxide is widely used because it is non-flammable and readily absorbed.'],
+['Which anatomical structure is particularly important to identify and protect during laparoscopic cholecystectomy?','Common bile duct and biliary anatomy','Optic nerve','Femoral nerve','Ureter in every case',0,'Theory','Safe cholecystectomy requires clear identification of biliary anatomy and avoidance of bile duct injury.'],
+['What is the purpose of the Critical View of Safety during cholecystectomy?','Reduce risk of misidentifying biliary structures','Increase operative speed at all costs','Avoid all use of imaging','Confirm the appendix is normal',0,'Theory','The Critical View of Safety is a method to help prevent bile duct injury by confirming anatomy before division.'],
+['Which is a common indication for laparoscopic cholecystectomy?','Symptomatic gallbladder stones','Every case of isolated jaundice without evaluation','Uncomplicated common cold','Chronic migraine',0,'Theory','Symptomatic gallstones are a common indication, subject to patient assessment.'],
+['Which is a recognised potential complication of laparoscopy?','Port-site hernia','Guaranteed absence of bleeding','Permanent prevention of infection','No risk of visceral injury',0,'Theory','Port-site hernia is a recognised complication, among others such as bleeding and visceral injury.'],
+['Why is patient positioning important during laparoscopic surgery?','It supports exposure while reducing positioning-related injury','It replaces the need for monitoring','It eliminates anaesthetic risk','It makes consent unnecessary',0,'Theory','Positioning supports access and exposure but must protect nerves, pressure points and circulation.'],
+['Which procedure is commonly performed laparoscopically for acute appendicitis?','Laparoscopic appendectomy','Thyroidectomy','Cataract extraction','Coronary bypass in all patients',0,'Theory','Laparoscopic appendectomy is a commonly used approach for appendicitis when appropriate.'],
+['What is the main purpose of a laparoscopic camera system?','Provide an internal visual field on a monitor','Measure blood glucose','Deliver intravenous fluids','Monitor fetal heart rate',0,'Theory','The camera transmits the operative view to the surgical display.'],
+['Which factor is essential before elective laparoscopic surgery?','Informed consent and preoperative assessment','Skipping anaesthetic assessment','Ignoring anticoagulant use','Proceeding without confirming patient identity',0,'Theory','Safe surgery requires consent, patient verification, risk assessment and appropriate preparation.'],
+['A patient with gallstones has jaundice and a dilated common bile duct on ultrasound. What should be considered?','Possible common bile duct stone and further biliary evaluation','Assume uncomplicated gallbladder stones only','Ignore the jaundice','Proceed without assessing the bile duct',0,'Clinical application','Jaundice with ductal dilation raises concern for choledocholithiasis or obstruction and warrants further evaluation.'],
+['During laparoscopic cholecystectomy, the biliary anatomy is unclear. What is the safest principle?','Stop and clarify anatomy; seek senior help or use appropriate adjuncts','Clip and divide structures based on assumption','Continue quickly to finish','Ignore the uncertainty',0,'Clinical application','Do not divide uncertain structures; obtain a safe view and consider help or an alternative strategy.'],
+['A patient develops severe shoulder-tip pain after laparoscopy but is otherwise stable. What can cause this symptom?','Diaphragmatic irritation from residual CO₂','A torn shoulder tendon in every case','Acute kidney failure','Appendix inflammation in all cases',0,'Clinical application','Residual intraperitoneal carbon dioxide can irritate the diaphragm and refer pain to the shoulder.'],
+['A patient with suspected acute cholecystitis has fever and right upper-quadrant tenderness. Which initial imaging is commonly used?','Right upper-quadrant ultrasound','Routine brain MRI','DEXA scan','Chest CT in every case',0,'Clinical application','Ultrasound is commonly first-line to assess gallstones and features of cholecystitis.'],
+['A patient has obstructive jaundice with fever and rigors. What serious condition must be considered?','Acute ascending cholangitis','Uncomplicated reflux','Tension headache','Simple muscle strain',0,'Clinical application','Fever, jaundice and biliary obstruction suggest cholangitis, which may require urgent antibiotics and biliary drainage.'],
+['During laparoscopic hernia repair, what is a key operative objective?','Reduce the hernia contents and reinforce the defect/weak area appropriately','Remove the urinary bladder routinely','Cut the femoral artery','Ignore the hernia sac and anatomy',0,'Clinical application','The broad aim is safe reduction and durable repair, with technique selected for hernia type and patient factors.'],
+['After laparoscopic surgery, a patient develops increasing abdominal pain, tachycardia and hypotension. What should be suspected?','Possible internal bleeding or another major complication','Normal recovery in every case','Only mild hunger','Expected harmless effect requiring no review',0,'Clinical application','Worsening pain with circulatory instability requires urgent evaluation for bleeding or other serious complications.'],
+['A patient with a large bowel obstruction and peritonitis is being considered for laparoscopy. What is the key decision principle?','Assess stability, pathology, distension and suitability; open approach may be safer','Laparoscopy is mandatory for every patient','Peritonitis never affects operative planning','Ignore the patient’s physiological status',0,'Clinical application','Approach depends on patient stability, disease severity, anatomy, expertise and available resources.'],
+['Which procedure may be used to investigate unexplained abdominal symptoms when non-invasive tests are inconclusive and surgery is appropriate?','Diagnostic laparoscopy','Cystoscopy','Bronchoscopy','Colposcopy',0,'Clinical application','Diagnostic laparoscopy can directly inspect the abdominal cavity in selected cases.'],
+['A patient is being assessed for elective laparoscopic surgery and takes anticoagulants. What is the appropriate approach?','Review bleeding and thrombotic risks and plan perioperative management','Tell the patient to stop all medicines without advice','Ignore the medication history','Proceed without informing the anaesthesia team',0,'Clinical application','Anticoagulant management must be individualised with the relevant clinical team; unsupervised stopping can be harmful.']
+]};
+const titles={level1:'MPT – Level 1: Basic Medical Knowledge',level2:'MPT – Level 2: Intermediate Medical Knowledge',level3:'MPT – Level 3: Advanced Medical Knowledge',lap:'MPT – Laparoscopic Surgery Test'};
+let activeKey='',questions=[],answers=[],index=0,timeLeft=1800,timerHandle=null,finished=false;
+function startTest(key){const name=document.getElementById('candidate').value.trim();const qual=document.getElementById('qualification').value.trim();if(!name||!qual){alert('Please enter Candidate Name and Class / Qualification.');return;}activeKey=key;questions=[...banks[key]];answers=Array(questions.length).fill(null);index=0;timeLeft=1800;finished=false;document.getElementById('home').classList.add('hidden');document.getElementById('results').classList.add('hidden');document.getElementById('test').classList.remove('hidden');document.getElementById('testTitle').textContent=titles[key];document.getElementById('levelLabel').textContent=key==='lap'?'Separate surgical assessment':key.toUpperCase();renderQuestion();updateTimer();timerHandle=setInterval(()=>{timeLeft--;updateTimer();if(timeLeft<=0)submitTest(true);},1000);}
+function updateTimer(){const m=Math.floor(timeLeft/60),s=timeLeft%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+function renderQuestion(){const q=questions[index];document.getElementById('questionCounter').textContent=`Question ${index+1} of ${questions.length}`;document.getElementById('answeredCounter').textContent=`Answered: ${answers.filter(x=>x!==null).length}`;document.getElementById('typeLabel').textContent=q[6];document.getElementById('questionText').textContent=q[0];document.getElementById('progressBar').style.width=((index+1)/questions.length*100)+'%';const area=document.getElementById('options');area.innerHTML='';q.slice(1,5).forEach((option,i)=>{const el=document.createElement('div');el.className='option'+(answers[index]===i?' selected':'');el.textContent=String.fromCharCode(65+i)+'. '+option;el.onclick=()=>{answers[index]=i;renderQuestion();};area.appendChild(el);});document.getElementById('prevBtn').disabled=index===0;document.getElementById('nextBtn').disabled=index===questions.length-1;document.getElementById('submitBtn').textContent=index===questions.length-1?'Submit Test':'Submit Test';}
+function previousQuestion(){if(index>0){index--;renderQuestion();}}function nextQuestion(){if(index<questions.length-1){index++;renderQuestion();}}
+function submitTest(auto=false){
+ if(finished)return;
+ const unanswered=answers.filter(x=>x===null).length;
+ if(!auto&&unanswered>0&&!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`))return;
+ finished=true;clearInterval(timerHandle);
+ const correct=questions.filter((q,i)=>answers[i]===q[5]).length;
+ const incorrect=questions.length-correct-unanswered;
+ const pct=Math.round(correct/questions.length*100);
+ const pass=pct>=60;
+ document.getElementById('test').classList.add('hidden');
+ document.getElementById('results').classList.remove('hidden');
+ document.getElementById('candidateResult').textContent=document.getElementById('candidate').value+' | '+document.getElementById('qualification').value;
+ document.getElementById('testResultName').textContent=titles[activeKey];
+ document.getElementById('scoreText').textContent=`${correct} / ${questions.length}  |  ${pct}%`;
+ const status=document.getElementById('statusText');
+ status.textContent=pass?'PASS':'NOT PASSED';
+ status.style.color=pass?'#166534':'#b91c1c';
+ status.style.background=pass?'#dcfce7':'#fee2e2';
+ let grade=pct>=90?'Outstanding':pct>=80?'Excellent':pct>=70?'Very Good':pct>=60?'Satisfactory':'Needs Improvement';
+ document.getElementById('assessmentText').textContent=`Proficiency assessment: ${grade}. ${pass?'You achieved the minimum educational pass mark of 60%.':'You did not reach the educational pass mark of 60%. Review the explanations and strengthen the relevant topics.'} ${auto?'The test was submitted automatically because the time limit expired.':''}`;
+ document.getElementById('totalQuestions').textContent=questions.length;
+ document.getElementById('correctCount').textContent=correct;
+ document.getElementById('incorrectCount').textContent=incorrect;
+ document.getElementById('unansweredCount').textContent=unanswered;
+ const groups=[...new Set(questions.map(q=>q[6]))];
+ const section=document.getElementById('sectionScores');section.innerHTML='';
+ groups.forEach(type=>{
+   const items=questions.map((q,i)=>({q,i})).filter(x=>x.q[6]===type);
+   const n=items.filter(x=>answers[x.i]===x.q[5]).length;
+   const percent=Math.round(n/items.length*100);
+   const label=(activeKey==='lap'&&type==='Clinical application')?'Practical / Clinical application':type;
+   const card=document.createElement('div');card.className='section-card';
+   card.innerHTML=`<strong>${escapeHTML(label)}</strong><div>${n} correct out of ${items.length} (${percent}%)</div><div class="section-track"><div class="section-fill" style="width:${percent}%"></div></div>`;
+   section.appendChild(card);
+ });
+ const review=document.getElementById('review');review.innerHTML='';
+ questions.forEach((q,i)=>{
+   const ok=answers[i]===q[5];
+   const chosen=answers[i]===null?'Not answered':String.fromCharCode(65+answers[i])+'. '+q[answers[i]+1];
+   const div=document.createElement('div');div.className='review-item';
+   const category=(activeKey==='lap'&&q[6]==='Clinical application')?'Practical / Clinical application':q[6];
+   div.innerHTML=`<div class="small">QUESTION ${i+1} · ${escapeHTML(category)}</div><div class="review-q">${escapeHTML(q[0])}</div><div class="review-line ${ok?'correct':'incorrect'}">${ok?'Correct answer':'Incorrect answer'}</div><div class="review-line"><b>Your answer:</b> ${escapeHTML(chosen)}</div><div class="review-line"><b>Correct answer:</b> ${String.fromCharCode(65+q[5])}. ${escapeHTML(q[q[5]+1])}</div><div class="review-explanation"><b>Explanation:</b> ${escapeHTML(q[7]||'No explanation provided.')}</div>`;
+   review.appendChild(div);
+ });
+ window.scrollTo(0,0);
+}
+function toggleReview(){
+ const panel=document.getElementById('reviewPanel');
+ const button=document.getElementById('reviewToggleBtn');
+ const isHidden=panel.classList.toggle('hidden');
+ button.textContent=isHidden?'Review Answers':'Hide Answers';
+ if(!isHidden)panel.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function sectionScore(items){if(!items.length)return 'Not applicable';const n=items.filter(x=>answers[x.i]===x.q[5]).length;return `${n}/${items.length} (${Math.round(n/items.length*100)}%)`;}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body>
+</html>
